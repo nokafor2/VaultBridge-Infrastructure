@@ -1,0 +1,17 @@
+# Terraform working directory
+.terraform/
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+
+# Terraform plan files
+*.tfplan
+
+# Variable values (must not be committed)
+terraform.tfvars
+*.auto.tfvars
+
+# Crash logs
+crash.log
+
