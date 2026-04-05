@@ -119,6 +119,6 @@ variable "iam_user_name" {
   # IAM user to create for the company (as requested).
   type        = string
   description = "IAM username to create."
-  default     = "ayua"
+  default     = "Nna-ayua"
 }
 

@@ -84,29 +84,19 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "vaultbridge_tf_st
 
 # DynamoDB table used for state locking to prevent concurrent applies.
 resource "aws_dynamodb_table" "vaultbridge_tf_lock" {
-  # DynamoDB table name for Terraform locks.
-  name = var.lock_table_name
-
-  # On-demand billing is simplest for small teams / training projects.
+  name         = var.lock_table_name
   billing_mode = "PAY_PER_REQUEST"
-
-  # Terraform expects a string partition key named "LockID".
-  hash_key = "LockID"
+  hash_key     = "LockID"
 
   attribute {
-    # Partition key attribute name.
     name = "LockID"
-    
-    # Attribute type string.
     type = "S"
   }
 
-  # Prevent accidental table deletion (recommended for lock tables).
   lifecycle {
     prevent_destroy = true
   }
 
-  # Tags help VaultBridge identify ownership and purpose.
   tags = {
     Project = var.project_name
     Purpose = "terraform-state-locking"

@@ -4,7 +4,8 @@ resource "aws_key_pair" "ayua" {
   key_name = var.ec2_key_pair_name
 
   # Public key material in OpenSSH format.
-  public_key = var.ec2_public_key
+  # public_key = var.ec2_public_key
+  public_key = tls_private_key.rsa-ayua-key.public_key_openssh
 
   tags = {
     # Resource name tag.
@@ -14,10 +15,22 @@ resource "aws_key_pair" "ayua" {
   }
 }
 
+resource "tls_private_key" "rsa-ayua-key" {
+  algorithm = "RSA"
+  rsa_bits  = 4096
+}
+
+# Store the private key in a file
+resource "local_file" "private_key" {
+  content = tls_private_key.rsa-ayua-key.private_key_pem
+  filename = "ayua-key.pem"
+}
+
 # EC2 instance acting as the VaultBridge application server.
 resource "aws_instance" "app" {
   # AMI used for the instance (region-specific).
-  ami = var.ec2_ami_id
+  # ami = var.ec2_ami_id
+  ami = data.aws_ami.aws_linux_latest.id
 
   # Instance type per project scope (t3.micro).
   instance_type = var.ec2_instance_type
@@ -38,6 +51,18 @@ resource "aws_instance" "app" {
     # Enable metadata endpoint.
     http_endpoint = "enabled"
   }
+
+  # Install and start httpd on first boot (no SSH provisioner; avoids null provider and lock-file drift).
+  user_data = <<-EOF
+    #!/bin/bash
+    set -eux
+    dnf install -y httpd
+    systemctl enable --now httpd
+    META="http://169.254.169.254/latest"
+    TOKEN=$(curl -fsS -X PUT "$META/api/token" -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
+    PUB_DNS=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" "$META/meta-data/public-hostname")
+    echo "Welcome to VaultBridge server - Virtual Server is at $PUB_DNS" > /var/www/html/index.html
+  EOF
 
   tags = {
     # Friendly name for the instance.
@@ -63,7 +88,7 @@ resource "aws_eip" "app" {
 resource "aws_eip_association" "app" {
   # Instance to associate the EIP with.
   instance_id = aws_instance.app.id
-  
+
   # Allocation ID of the EIP to attach.
   allocation_id = aws_eip.app.id
 }

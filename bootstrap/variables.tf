@@ -16,12 +16,12 @@ variable "state_bucket_name" {
   # S3 bucket name must be globally unique across all AWS accounts.
   type        = string
   description = "S3 bucket name for Terraform state."
+  default = "vaultbridge-s3-bucket"
 }
 
 variable "lock_table_name" {
-  # DynamoDB table name for Terraform state locking.
   type        = string
-  description = "DynamoDB table name for Terraform lock."
+  description = "DynamoDB table name for Terraform state locking."
   default     = "vaultbridge-terraform-locks"
 }
 

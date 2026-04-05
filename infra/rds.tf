@@ -32,10 +32,9 @@ resource "aws_db_instance" "vaultbridge" {
   # Unique identifier for the DB instance.
   identifier = "${var.project_name}-${var.environment}-postgres"
 
-  # Database engine selection.
-  engine = "postgres"
-  # Engine major/minor version (kept explicit for repeatable builds).
-  engine_version = "16.3"
+  # Database engine selection (version from data source: latest available 16.x in region).
+  engine         = data.aws_rds_engine_version.postgres16.engine
+  engine_version = data.aws_rds_engine_version.postgres16.version
 
   # Instance size per project scope (db.t3.micro).
   instance_class = var.db_instance_class
