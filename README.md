@@ -36,7 +36,7 @@ Copy and edit variable values (do not commit secrets):
 
 ```bash
 cd infra
-# Create terraform.tfvars from your team’s template; set ec2_public_key, db_password, allowed_ssh_cidr, etc.
+# Create terraform.tfvars from your team’s template; set db_password, allowed_ssh_cidr, etc.
 terraform init
 terraform plan
 terraform apply
@@ -54,7 +54,7 @@ After `infra` apply, Terraform prints outputs such as:
 ## Configuration notes
 
 - **SSH access:** Restrict `allowed_ssh_cidr` in `terraform.tfvars` to your public IP `/32` (or a tight range) instead of `0.0.0.0/0` for anything beyond a throwaway lab.
-- **EC2 key pair:** You generate an SSH key locally; only the **public** key material belongs in `ec2_public_key`.
+- **EC2 key pair:** Terraform generates a key pair via `tls_private_key` and registers the public half in AWS; the private key is written to `ayua-key.pem` (gitignored). Back it up if you need SSH after apply.
 - **RDS engine version:** PostgreSQL **16.x** is resolved at plan time via `data.aws_rds_engine_version` so a minor that AWS retired in your region does not break apply.
 
 ## IAM permissions

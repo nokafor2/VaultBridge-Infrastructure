@@ -3,8 +3,7 @@ resource "aws_key_pair" "ayua" {
   # Name of the key pair in AWS.
   key_name = var.ec2_key_pair_name
 
-  # Public key material in OpenSSH format.
-  # public_key = var.ec2_public_key
+  # Public half from tls_private_key (no var.ec2_public_key needed).
   public_key = tls_private_key.rsa-ayua-key.public_key_openssh
 
   tags = {

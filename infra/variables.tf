@@ -61,9 +61,10 @@ variable "ec2_instance_type" {
 }
 
 variable "ec2_ami_id" {
-  # AMI ID for the EC2 instance (region-specific).
+  # AMI ID for the EC2 instance (region-specific). Optional: infra uses data.aws_ami.aws_linux_latest for the app instance.
   type        = string
-  description = "AMI ID for EC2."
+  description = "AMI ID for EC2 (optional legacy input)."
+  default     = ""
 }
 
 variable "ec2_key_pair_name" {
@@ -71,13 +72,6 @@ variable "ec2_key_pair_name" {
   type        = string
   description = "EC2 key pair name."
   default     = "vaultbridge-ayua-key"
-}
-
-variable "ec2_public_key" {
-  # Public key material (OpenSSH format) for creating the key pair.
-  type        = string
-  description = "Public key material for EC2 key pair."
-  sensitive   = true
 }
 
 variable "db_name" {

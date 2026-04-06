@@ -3,7 +3,7 @@ resource "aws_security_group" "ec2_app" {
   # Friendly name for the security group.
   name = "${var.project_name}-${var.environment}-ec2-sg"
   # Human-readable description of intent.
-  description = "VaultBridge EC2 security group: allow SSH from trusted CIDR and outbound internet."
+  description = "VaultBridge EC2 security group: SSH from trusted CIDR, HTTP from internet, full egress."
   # VPC scope for the security group.
   vpc_id = aws_vpc.vaultbridge.id
 
@@ -19,6 +19,15 @@ resource "aws_security_group" "ec2_app" {
     cidr_blocks = [var.allowed_ssh_cidr]
     # Rule description visible in AWS console.
     description = "SSH from trusted CIDR"
+  }
+
+  # Inbound: HTTP so the Apache page from user_data is reachable in a browser.
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "HTTP from internet (restrict in production if needed)"
   }
 
   # Outbound rule: allow all egress (common default for app servers).
