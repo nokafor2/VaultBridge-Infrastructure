@@ -55,6 +55,8 @@ resource "aws_instance" "app" {
   user_data = <<-EOF
     #!/bin/bash
     set -eux
+    yum update -y
+    yum install -y postgresql15
     dnf install -y httpd
     systemctl enable --now httpd
     META="http://169.254.169.254/latest"
