@@ -21,11 +21,8 @@ provider "aws" {
 resource "aws_s3_bucket" "vaultbridge_tf_state" {
   # Globally unique S3 bucket name for state storage.
   bucket = var.state_bucket_name
-
-  # Prevent accidental bucket deletion (recommended for state buckets).
-  lifecycle {
-    prevent_destroy = true
-  }
+  # Allow the bucket to be removed during intentional bootstrap teardown.
+  force_destroy = true
 
   # Tags help VaultBridge identify ownership and purpose.
   tags = {
@@ -91,10 +88,6 @@ resource "aws_dynamodb_table" "vaultbridge_tf_lock" {
   attribute {
     name = "LockID"
     type = "S"
-  }
-
-  lifecycle {
-    prevent_destroy = true
   }
 
   tags = {
